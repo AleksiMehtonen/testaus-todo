@@ -29,11 +29,22 @@ jobs:
       - name: Suorita yksikkötestit
         run: npm test
 
+            - name: Käynnistä sovellus
+        run: |
+          npm start > server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:5173/health; then
+              echo "Palvelin käynnistyi onnistuneesti."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Palvelimen käynnistys epäonnistui. Lokit:"
+          cat server.log
+          exit 1
+
       - name: Suorita Cypress E2E-testit
         uses: cypress-io/github-action@v6
         with:
           install: false
-          start: npm start
-          wait-on: 'http://127.0.0.1:5173/health'
-          wait-on-timeout: 120
           command: npx cypress run --spec "cypress/e2e/todo.cy.js"
