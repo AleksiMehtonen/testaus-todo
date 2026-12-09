@@ -47,4 +47,4 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           install: false
-          command: npx cypress run --spec "cypress/e2e/todo.cy.js"
+          command: npx cypress run --spec=cypress/e2e/todo.cy.js
