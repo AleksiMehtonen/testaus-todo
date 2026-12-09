@@ -1,0 +1,39 @@
+
+name: ToDo tests
+
+on:
+  push:
+    branches:
+      - testing
+  pull_request:
+    branches:
+      - testing
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hae projektin koodi
+        uses: actions/checkout@v4
+
+      - name: Ota Node.js käyttöön
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Asenna riippuvuudet
+        run: npm ci
+
+      - name: Suorita yksikkötestit
+        run: npm test
+
+      - name: Suorita Cypress E2E-testit
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          start: npm start
+          wait-on: 'http://localhost:5173'
+          wait-on-timeout: 120
+          command: npx cypress run --spec "cypress/e2e/todo.cy.js"
