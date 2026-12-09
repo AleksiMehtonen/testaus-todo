@@ -32,9 +32,8 @@ app.get('/', (req, res) => {
 	res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-app.listen(PORT, () => {
-	// eslint-disable-next-line no-console
-	console.log(`Server listening on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server listening on port ${PORT}`);
 });
 
 
