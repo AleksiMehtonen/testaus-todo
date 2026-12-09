@@ -29,7 +29,7 @@ jobs:
       - name: Suorita yksikkötestit
         run: npm test
 
-            - name: Käynnistä sovellus
+      - name: Käynnistä sovellus
         run: |
           npm start > server.log 2>&1 &
           for i in {1..30}; do
