@@ -159,4 +159,74 @@ describe('ToDo-sovelluksen E2E-testit', () => {
 
   });
 
+  it('suodattaa tehtävät valitun prioriteetin mukaan', () => {
+    // Luodaan Low-prioriteetin tehtävä
+    cy.get('#topic').type('Low tehtävä');
+    cy.get('#priority').select('low');
+    cy.get('#save-btn').click();
+
+    // Luodaan Medium-prioriteetin tehtävä
+    cy.get('#topic').type('Medium tehtävä');
+    cy.get('#priority').select('medium');
+    cy.get('#save-btn').click();
+
+    // Luodaan High-prioriteetin tehtävä
+    cy.get('#topic').type('High tehtävä');
+    cy.get('#priority').select('high');
+    cy.get('#save-btn').click();
+
+    // Valitaan Low-suodatus
+    cy.get('#priority-filters')
+      .contains('button', 'Low')
+      .click();
+
+    cy.get('#task-list .task').should('have.length', 1);
+    cy.contains('#task-list .title', 'Low tehtävä').should('be.visible');
+
+    // Valitaan Medium-suodatus
+    cy.get('#priority-filters')
+      .contains('button', 'Medium')
+      .click();
+
+    cy.get('#task-list .task').should('have.length', 1);
+    cy.contains('#task-list .title', 'Medium tehtävä').should('be.visible');
+
+    // Valitaan High-suodatus
+    cy.get('#priority-filters')
+      .contains('button', 'High')
+      .click();
+
+    cy.get('#task-list .task').should('have.length', 1);
+    cy.contains('#task-list .title', 'High tehtävä').should('be.visible');
+  });
+
+  it('poistaa prioriteettisuodatuksen ja näyttää kaikki tehtävät', () => {
+    // Luodaan kolme eri prioriteetin tehtävää
+    cy.get('#topic').type('Low tehtävä');
+    cy.get('#priority').select('low');
+    cy.get('#save-btn').click();
+
+    cy.get('#topic').type('Medium tehtävä');
+    cy.get('#priority').select('medium');
+    cy.get('#save-btn').click();
+
+    cy.get('#topic').type('High tehtävä');
+    cy.get('#priority').select('high');
+    cy.get('#save-btn').click();
+
+    // Suodatetaan High-tehtävät
+    cy.get('#priority-filters')
+      .contains('button', 'High')
+      .click();
+
+    cy.get('#task-list .task').should('have.length', 1);
+
+    // Poistetaan suodatus Kaikki-napilla
+    cy.get('#priority-filters')
+      .contains('button', 'Kaikki')
+      .click();
+
+    // Kaikki kolme tehtävää näkyvät jälleen
+    cy.get('#task-list .task').should('have.length', 3);
+  });
 });

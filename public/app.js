@@ -49,45 +49,82 @@ const emptyState = /** @type {HTMLElement} */ (
 
 // State
 let tasks = loadTasks();
+let activePriorityFilter = "all";
 
-// Render
+const priorityFilters = document.getElementById("priority-filters");
+
+
 function render() {
   list.innerHTML = '';
-  if (!tasks.length) {
+
+  // Valitaan näytettävät tehtävät prioriteetin mukaan
+  const visibleTasks = activePriorityFilter === 'all'
+    ? tasks
+    : tasks.filter((t) => t.priority === activePriorityFilter);
+
+  if (!visibleTasks.length) {
     emptyState.style.display = 'block';
+
+    if (tasks.length === 0) {
+      emptyState.textContent = 'No tasks yet. Add your first task above.';
+    } else {
+      emptyState.textContent = 'No tasks with this priority.';
+    }
+
     return;
   }
+
   emptyState.style.display = 'none';
 
-  sortTasks(tasks).forEach((t) => {
+  sortTasks(visibleTasks).forEach((t) => {
     const li = document.createElement('li');
     li.className = 'task' + (t.completed ? ' done' : '');
     li.dataset.id = t.id;
     li.innerHTML = `
-					<div>
-						<div class="title">${escapeHtml(t.topic)}</div>
-						<div class="desc">${escapeHtml(t.description || '')}</div>
-					</div>
-					<div class="meta">
-						<span class="badge prio-${t.priority}">
-							<span class="dot"></span>
-							${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}
-						</span>
-					</div>
-					<div class="meta">
-						<span class="badge">${statusLabel(t.status)}</span>
-					</div>
-					<div class="controls">
-						<button data-action="edit" class="secondary">Edit</button>
-						<button data-action="complete" class="${t.completed ? 'secondary' : ''}">
-							${t.completed ? 'Undo' : 'Complete'}
-						</button>
-						<button data-action="delete" class="danger">Delete</button>
-					</div>
-				`;
+      <div>
+        <div class="title">${escapeHtml(t.topic)}</div>
+        <div class="desc">${escapeHtml(t.description || '')}</div>
+      </div>
+      <div class="meta">
+        <span class="badge prio-${t.priority}">
+          <span class="dot"></span>
+          ${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}
+        </span>
+      </div>
+      <div class="meta">
+        <span class="badge">${statusLabel(t.status)}</span>
+      </div>
+      <div class="controls">
+        <button data-action="edit" class="secondary">Edit</button>
+        <button data-action="complete" class="${t.completed ? 'secondary' : ''}">
+          ${t.completed ? 'Undo' : 'Complete'}
+        </button>
+        <button data-action="delete" class="danger">Delete</button>
+      </div>
+    `;
     list.appendChild(li);
   });
 }
+
+
+ // Priority filtering
+priorityFilters.addEventListener('click', (e) => {
+  const target = e.target;
+
+  if (target.tagName !== 'BUTTON') return;
+
+  activePriorityFilter = target.dataset.priority;
+
+  // Merkitään valittu suodatus aktiiviseksi
+  priorityFilters.querySelectorAll('button').forEach((button) => {
+    button.classList.toggle(
+      'active',
+      button.dataset.priority === activePriorityFilter
+    );
+  });
+
+  render();
+});
 
 // Form handling
 form.addEventListener('submit', (e) => {
